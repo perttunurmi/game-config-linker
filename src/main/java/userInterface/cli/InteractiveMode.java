@@ -1,9 +1,10 @@
 package userInterface.cli;
 
 import configManager.App;
+import utils.*;
+
 import java.io.File;
 import java.util.Scanner;
-import utils.*;
 
 public class InteractiveMode {
 
@@ -51,10 +52,17 @@ public class InteractiveMode {
     App.predictMainAccount();
 
     // Ask if main accounts is not the one with most games configs
+    final String defaultAccountId = App.getAccountID();
+    final String defaultAccountName =
+            AccountNameResolver.resolveAccountName(defaultAccountId, App.getConfigPath());
+    final String defaultAccountLabel =
+            defaultAccountName != null && !defaultAccountName.equals(defaultAccountId)
+                    ? defaultAccountName + " (" + defaultAccountId + ")"
+                    : defaultAccountId;
+
     boolean accountIdSet = false;
     while (true) {
-      System.out.println(
-          "Is your main steam accounts accountid: " + App.getAccountID() + "? (y/n)");
+      System.out.println("Is your main steam account: " + defaultAccountLabel + "? (y/n)");
       final String answer = scanner.nextLine().trim();
       if (answer.trim().toLowerCase().matches("y")) {
         accountIdSet = true;
@@ -86,9 +94,17 @@ public class InteractiveMode {
     }
 
     // Ask if gameid is not counterstrike
+    final String defaultGameId = App.getGameID();
+    final String defaultGameName =
+            GameNameResolver.resolveGameName(defaultGameId, App.getConfigPath());
+    final String defaultGameLabel =
+            defaultGameName != null && !defaultGameName.equals(defaultGameId)
+                    ? defaultGameName
+                    : "gameID " + defaultGameId;
+
     boolean gameIdSet = false;
     while (true) {
-      System.out.println("Copy config for the gameID 730 Counter-Strike 2 / CSGO? (y/n)");
+      System.out.println("Copy config for " + defaultGameLabel + "? (y/n)");
       final String answer = scanner.nextLine().trim();
       if (answer.trim().toLowerCase().matches("y")) {
         gameIdSet = true;
@@ -113,6 +129,7 @@ public class InteractiveMode {
           gameID = "";
         }
       }
+      App.setGameID(gameID);
     }
 
     System.out.println("Do you want to make new backups? this will remove old backups(y/n)");
@@ -140,12 +157,10 @@ public class InteractiveMode {
       System.out.println("Done. (Press ENTER to exit)");
       scanner.nextLine().trim();
       scanner.close();
-      return;
     } else {
       System.out.println("Cancelled linking (press ENTER to exit)");
       scanner.nextLine().trim();
       scanner.close();
-      return;
     }
   }
 }
