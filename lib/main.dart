@@ -75,9 +75,17 @@ class Home extends ConsumerWidget {
       );
 
       if (selectedDirectory == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(style: TextStyle(color: Colors.red), "Cancelled"),
+          ),
+        );
         return -1;
       }
 
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Backup made")));
       return 0;
     }
 
@@ -96,9 +104,13 @@ class Home extends ConsumerWidget {
               FilePicker.pickFiles(initialDirectory: steamPath);
             },
             child: Container(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.inversePrimary,
+                borderRadius: BorderRadius.all(Radius.circular(10)),
+                border: Border.all(color: Colors.black, width: 2.0),
+              ),
               margin: EdgeInsets.all(25),
               padding: EdgeInsets.all(25),
-              color: Theme.of(context).colorScheme.inversePrimary,
               child: Column(
                 children: [
                   Text(
@@ -118,32 +130,73 @@ class Home extends ConsumerWidget {
             spacing: 20,
             children: [
               Container(
-                margin: EdgeInsets.all(25),
-                padding: EdgeInsets.all(15),
-                color: Theme.of(context).colorScheme.inversePrimary,
-                child: DropdownButton(
-                  items: [DropdownMenuItem(child: Text("$accountId"))],
-                  onChanged: (value) {},
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.inversePrimary,
+                  borderRadius: BorderRadius.all(Radius.circular(10)),
+                  border: Border.all(color: Colors.black, width: 2.0),
                 ),
-              ),
-              Container(
-                margin: EdgeInsets.all(25),
-                padding: EdgeInsets.all(15),
-                color: Theme.of(context).colorScheme.inversePrimary,
-                child: DropdownButton(
-                  items: [DropdownMenuItem(child: Text("GameID: $gameId"))],
-                  onChanged: (value) {},
-                ),
-              ),
-            ],
-          ),
-          Column(
-            children: [
-              Container(
                 margin: EdgeInsets.all(25),
                 padding: EdgeInsets.all(25),
-                color: Theme.of(context).colorScheme.inversePrimary,
-                child: Text("Link accounts"),
+                child: Column(
+                  children: [
+                    Column(
+                      spacing: 20,
+                      children: [
+                        Row(
+                          children: [
+                            Text("Account"),
+                            DropdownMenu(
+                              dropdownMenuEntries: [
+                                DropdownMenuEntry(
+                                  label: "$accountId",
+                                  value: "$accountId",
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                        Row(
+                          children: [
+                            Text("Game"),
+                            DropdownMenu(
+                              dropdownMenuEntries: [
+                                DropdownMenuEntry(
+                                  label: "$gameId",
+                                  value: "$gameId",
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    GestureDetector(
+                      onTap: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text("Accounts linked")),
+                        );
+                      },
+                      child: Container(
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                            width: 2.0,
+                            color: const Color(0xFFFFFFFF),
+                          ),
+                          color: Theme.of(context).colorScheme.inversePrimary,
+                        ),
+                        margin: EdgeInsetsDirectional.only(top: 30),
+                        padding: EdgeInsetsDirectional.all(10),
+                        child: Row(
+                          spacing: 20,
+                          children: [
+                            Text("Link accounts"),
+                            Icon(Icons.add_link_outlined),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -153,7 +206,6 @@ class Home extends ConsumerWidget {
       floatingActionButton: FloatingActionButton(
         onPressed: backupSelector,
         tooltip: 'Backup',
-        shape: BeveledRectangleBorder(),
         backgroundColor: Colors.amber,
         child: Icon(Icons.backup),
       ),
