@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:game_config_linker/ui/link_page.dart';
-import 'package:game_config_linker/ui/navigation_drawer_panel.dart';
+import 'package:game_config_linker/ui/core/link_page.dart';
+import 'package:game_config_linker/ui/core/navigation_drawer_panel.dart';
 
 void main() => runApp(ProviderScope(child: App()));
 
