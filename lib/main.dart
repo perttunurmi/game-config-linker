@@ -1,213 +1,84 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:path/path.dart' as p;
-import 'backup.dart';
+import 'package:game_config_linker/ui/navigation_drawer_panel.dart';
 
-part 'main.g.dart';
-
-@riverpod
-String appTitle(Ref ref) {
-  return 'Game Config Linker v2';
-}
-
-@riverpod
-bool menuIsOpen(Ref ref) {
-  return true;
-}
-
-@riverpod
-String steamPath(Ref ref) {
-  return p.join("C:", "Program Files (x86)", "Steam");
-}
-
-@riverpod
-int accountId(Ref ref) {
-  return 123127381823;
-}
-
-@riverpod
-int gameId(Ref ref) {
-  return 730;
-}
-
-void main() {
-  runApp(ProviderScope(child: App()));
-}
+void main() => runApp(ProviderScope(child: App()));
 
 class App extends ConsumerWidget {
   const App({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final String title = ref.watch(appTitleProvider);
-
     return MaterialApp(
-      title: title,
+      debugShowCheckedModeBanner: false,
+      title: 'Config Manager',
       themeMode: ThemeMode.system,
       theme: ThemeData(
         textTheme: TextTheme(bodyMedium: TextStyle(fontSize: 22)),
-        colorScheme: .fromSeed(
-          seedColor: Colors.amber,
-          surface: Colors.blueGrey,
-        ),
+        colorScheme: .fromSeed(brightness: .dark, seedColor: Colors.indigo),
       ),
-      home: const Home(),
+      home: Main(),
     );
   }
 }
 
-class Home extends ConsumerWidget {
-  const Home({super.key});
+class Main extends ConsumerStatefulWidget {
+  const Main({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final String title = ref.watch(appTitleProvider);
-    final String steamPath = ref.watch(steamPathProvider);
-    final int accountId = ref.watch(accountIdProvider);
-    final int gameId = ref.watch(gameIdProvider);
+  ConsumerState<Main> createState() => _Main();
+}
 
-    Future<int> backupSelector() async {
-      String? selectedDirectory = await FilePicker.getDirectoryPath(
-        dialogTitle: "Where to save backup?",
-        initialDirectory: p.join("C:"),
-      );
+class _Main extends ConsumerState<Main> {
+  final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
+  int screenIndex = 0;
+  bool extended = false;
+  bool showAbout = false;
 
-      if (selectedDirectory == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(style: TextStyle(color: Colors.red), "Cancelled"),
-          ),
-        );
-        return -1;
-      }
+  void handleScreenChanged(int selectedScreen) {
+    setState(() {
+      screenIndex = selectedScreen;
+    });
+  }
 
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text("Backup made")));
-      return 0;
-    }
+  void onTogglePressed() {
+    setState(() {
+      extended = !extended;
+    });
+  }
 
+  void onDestinationSelected(int index) {
+    setState(() {
+      screenIndex = index;
+    });
+  }
+
+  void onAboutPressed() {
+    setState(() {
+      showAbout = !showAbout;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        primary: true,
-        title: Text(style: Theme.of(context).textTheme.headlineLarge, title),
-        centerTitle: true,
-      ),
-      body: Column(
-        mainAxisAlignment: .start,
-        children: [
-          GestureDetector(
-            onTap: () {
-              FilePicker.pickFiles(initialDirectory: steamPath);
-            },
-            child: Container(
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.inversePrimary,
-                borderRadius: BorderRadius.all(Radius.circular(10)),
-                border: Border.all(color: Colors.black, width: 2.0),
-              ),
-              margin: EdgeInsets.all(25),
-              padding: EdgeInsets.all(25),
-              child: Column(
-                children: [
-                  Text(
-                    "Path to Steam: (click to change)",
-                    style: Theme.of(context).textTheme.headlineMedium,
-                  ),
-                  Text(
-                    steamPath,
-                    style: Theme.of(context).textTheme.headlineMedium,
-                  ),
-                ],
-              ),
+      key: scaffoldKey,
+      body: SafeArea(
+        bottom: false,
+        top: false,
+        child: Row(
+          children: <Widget>[
+            NavigationDrawerPanel(
+              extended: extended,
+              screenIndex: screenIndex,
+              onDestinationSelected: onDestinationSelected,
+              toggleExtended: onTogglePressed,
+              toggleAbout: onAboutPressed,
             ),
-          ),
-          Row(
-            mainAxisAlignment: .center,
-            spacing: 20,
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.inversePrimary,
-                  borderRadius: BorderRadius.all(Radius.circular(10)),
-                  border: Border.all(color: Colors.black, width: 2.0),
-                ),
-                margin: EdgeInsets.all(25),
-                padding: EdgeInsets.all(25),
-                child: Column(
-                  children: [
-                    Column(
-                      spacing: 20,
-                      children: [
-                        Row(
-                          children: [
-                            Text("Account"),
-                            DropdownMenu(
-                              dropdownMenuEntries: [
-                                DropdownMenuEntry(
-                                  label: "$accountId",
-                                  value: "$accountId",
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        Row(
-                          children: [
-                            Text("Game"),
-                            DropdownMenu(
-                              dropdownMenuEntries: [
-                                DropdownMenuEntry(
-                                  label: "$gameId",
-                                  value: "$gameId",
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    GestureDetector(
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text("Accounts linked")),
-                        );
-                      },
-                      child: Container(
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                            width: 2.0,
-                            color: const Color(0xFFFFFFFF),
-                          ),
-                          color: Theme.of(context).colorScheme.inversePrimary,
-                        ),
-                        margin: EdgeInsetsDirectional.only(top: 30),
-                        padding: EdgeInsetsDirectional.all(10),
-                        child: Row(
-                          spacing: 20,
-                          children: [
-                            Text("Link accounts"),
-                            Icon(Icons.add_link_outlined),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-
-      floatingActionButton: FloatingActionButton(
-        onPressed: backupSelector,
-        tooltip: 'Backup',
-        backgroundColor: Colors.amber,
-        child: Icon(Icons.backup),
+            const VerticalDivider(thickness: 1, width: 1),
+            Expanded(child: Center(child: Text('Test'))),
+          ],
+        ),
       ),
     );
   }
