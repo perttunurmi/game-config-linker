@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:game_config_linker/ui/link_page.dart';
 import 'package:game_config_linker/ui/navigation_drawer_panel.dart';
 
 void main() => runApp(ProviderScope(child: App()));
@@ -76,7 +77,7 @@ class _Main extends ConsumerState<Main> {
               toggleAbout: onAboutPressed,
             ),
             const VerticalDivider(thickness: 1, width: 1),
-            Expanded(child: Center(child: Text('Test'))),
+            Expanded(child: LinkPage()),
           ],
         ),
       ),
