@@ -1,36 +1,33 @@
+import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:game_config_linker/ui/core/link_page.dart';
-import 'package:game_config_linker/ui/core/navigation_drawer_panel.dart';
+import 'package:game_config_linker/ui/core/ui/link_page.dart';
+import 'package:game_config_linker/ui/nav_panel/view/navigation_drawer_panel.dart';
 
-void main() => runApp(ProviderScope(child: App()));
+void main() => runApp(const App());
 
-class App extends ConsumerWidget {
+class App extends StatelessWidget {
   const App({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return MaterialApp(
+  Widget build(BuildContext context) {
+    return FluentApp(
       debugShowCheckedModeBanner: false,
       title: 'Config Manager',
-      themeMode: ThemeMode.system,
-      theme: ThemeData(
-        textTheme: TextTheme(bodyMedium: TextStyle(fontSize: 22)),
-        colorScheme: .fromSeed(brightness: .dark, seedColor: Colors.indigo),
-      ),
+      themeMode: .system,
+      theme: FluentThemeData(brightness: .dark),
       home: Main(),
     );
   }
 }
 
-class Main extends ConsumerStatefulWidget {
+class Main extends StatefulWidget {
   const Main({super.key});
 
   @override
-  ConsumerState<Main> createState() => _Main();
+  State<Main> createState() => _Main();
 }
 
-class _Main extends ConsumerState<Main> {
+class _Main extends State<Main> {
   final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
   int screenIndex = 0;
   bool extended = false;
