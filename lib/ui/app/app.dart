@@ -1,80 +1,56 @@
 import 'package:fluent_ui/fluent_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:game_config_linker/ui/app/title_bar.dart';
 import 'package:game_config_linker/ui/core/themes/color.dart';
-import 'package:game_config_linker/ui/core/ui/link_page.dart';
-import 'package:game_config_linker/ui/nav_panel/navigation.dart';
 
-class App extends StatelessWidget {
+class App extends StatefulWidget {
   const App({super.key});
+
+  @override
+  State<App> createState() => _AppState();
+}
+
+class _AppState extends State<App> {
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    // TODO: implement dispose
+    super.dispose();
+  }
+
+  static const appTitle = 'Config Manager';
 
   @override
   Widget build(BuildContext context) {
     return FluentApp(
       debugShowCheckedModeBanner: false,
-      title: 'Config Manager',
+      title: appTitle,
       themeMode: .system,
       theme: getLightTheme(),
       darkTheme: getDarkTheme(),
-      home: Main(),
-    );
-  }
-}
-
-class Main extends StatefulWidget {
-  const Main({super.key});
-
-  @override
-  State<Main> createState() => _Main();
-}
-
-class _Main extends State<Main> {
-  final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
-  int screenIndex = 0;
-  bool extended = false;
-  bool showAbout = false;
-
-  void handleScreenChanged(int selectedScreen) {
-    setState(() {
-      screenIndex = selectedScreen;
-    });
-  }
-
-  void onTogglePressed() {
-    setState(() {
-      extended = !extended;
-    });
-  }
-
-  void onDestinationSelected(int index) {
-    setState(() {
-      screenIndex = index;
-    });
-  }
-
-  void onAboutPressed() {
-    setState(() {
-      showAbout = !showAbout;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      key: scaffoldKey,
-      body: SafeArea(
-        bottom: false,
-        top: false,
-        child: Row(
-          children: <Widget>[
-            NavigationDrawerPanel(
-              extended: extended,
-              screenIndex: screenIndex,
-              onDestinationSelected: onDestinationSelected,
-              toggleExtended: onTogglePressed,
-              toggleAbout: onAboutPressed,
+      home: NavigationView(
+        titleBar: AppTitleBar(appTitle: appTitle),
+        pane: NavigationPane(
+          displayMode: PaneDisplayMode.compact,
+          selected: 0,
+          items: [
+            PaneItem(
+              title: Text('Home'),
+              icon: WindowsIcon(WindowsIcons.home),
+              trailing: Padding(padding: .symmetric(horizontal: 8), child: Text('See what\'s new')),
             ),
-            const VerticalDivider(thickness: 1, width: 1),
-            Expanded(child: LinkPage()),
+            PaneItemSeparator(thickness: 2),
+          ],
+          footerItems: <PaneItem>[
+            PaneItem(
+              title: Text('Settings'),
+              icon: WindowsIcon(WindowsIcons.settings),
+              trailing: Text(''),
+            ),
           ],
         ),
       ),

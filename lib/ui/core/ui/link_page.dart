@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:fluent_ui/fluent_ui.dart';
 
 class LinkPage extends StatefulWidget {
   const LinkPage({super.key});
@@ -27,17 +27,10 @@ A new backup will be automatically created.''';
           child: Column(
             children: [
               Padding(padding: .symmetric(vertical: 12)),
-              DropdownMenu(width: 300, label: const Text('Main Account'), dropdownMenuEntries: []),
+              DropDownButton(items: []),
               Padding(padding: .symmetric(vertical: 12)),
-              DropdownMenu(width: 300, label: const Text('Game'), dropdownMenuEntries: []),
+              DropDownButton(items: []),
               Padding(padding: .symmetric(vertical: 12)),
-              OutlinedButton(
-                onPressed: () {},
-                child: Padding(
-                  padding: .all(10),
-                  child: Text('Link!', style: Theme.of(context).textTheme.titleLarge),
-                ),
-              ),
             ],
           ),
         ),
