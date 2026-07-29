@@ -1,5 +1,6 @@
 {
   pkgs,
+  config,
   ...
 }:
 {
@@ -25,13 +26,8 @@
   ];
 
   processes = {
-    "build" = {
-      exec = "dart run build_runner watch";
-    };
-
     "flutter-run" = {
       exec = "flutter run --pid-file /tmp/flutter.pid";
-      after = [ "devenv:processes:build@started" ];
       ready = {
         exec = "cat /tmp/flutter.pid";
         initial_delay = 5;
@@ -39,8 +35,13 @@
       };
     };
 
-    "reload" = {
-      exec = "echo 'a file in ./src changed'";
+    "flutter_reload" = {
+      cwd = "${config.git.root}";
+      exec = ''
+        while sleep 0.5; do
+          find ./lib ./example -name '*.dart' | entr -pndzc kill -s USR1 $(cat /tmp/flutter.pid)
+        done
+      '';
       after = [ "devenv:processes:flutter-run@ready" ];
     };
   };
