@@ -7,9 +7,6 @@ class AppTitleBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TitleBar(
-      isBackButtonVisible: false,
-      // endHeader: WindowsIcon(WindowsIcons.windows_insider),
-    );
+    return TitleBar(isBackButtonVisible: true);
   }
 }

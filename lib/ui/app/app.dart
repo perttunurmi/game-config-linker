@@ -1,6 +1,9 @@
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:game_config_linker/ui/app/title_bar.dart';
 import 'package:game_config_linker/ui/core/themes/color.dart';
+import 'package:game_config_linker/ui/home_page/home.dart';
+import 'package:game_config_linker/ui/link_page/link.dart';
+import 'package:game_config_linker/ui/settings_page/settings.dart';
 
 class App extends StatefulWidget {
   const App({super.key});
@@ -10,6 +13,8 @@ class App extends StatefulWidget {
 }
 
 class _AppState extends State<App> {
+  int _index = 0;
+
   @override
   void initState() {
     // TODO: implement initState
@@ -22,38 +27,49 @@ class _AppState extends State<App> {
     super.dispose();
   }
 
-  static const appTitle = 'Config Manager';
+  NavigationView homeRoute() => NavigationView(
+    titleBar: AppTitleBar(appTitle: 'Config Manager'),
+    pane: NavigationPane(
+      displayMode: PaneDisplayMode.compact,
+      selected: _index,
+      onChanged: (index) => setState(() => _index = index),
+      items: [
+        PaneItem(
+          title: Text('Home'),
+          icon: WindowsIcon(WindowsIcons.home),
+          trailing: Padding(padding: .symmetric(horizontal: 8), child: Text('See what\'s new')),
+          body: HomePage(),
+        ),
+        PaneItemSeparator(thickness: 2),
+        PaneItem(
+          title: Text('Link'),
+          icon: WindowsIcon(WindowsIcons.switch_user),
+          trailing: Padding(padding: .symmetric(horizontal: 8), child: Text('Link your configs')),
+          body: LinkPage(),
+        ),
+      ],
+      footerItems: <PaneItem>[
+        PaneItem(
+          title: Text('Settings'),
+          icon: WindowsIcon(WindowsIcons.settings),
+          trailing: Text(''),
+          body: SettingsPage(),
+        ),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     return FluentApp(
       debugShowCheckedModeBanner: false,
-      title: appTitle,
-      themeMode: .system,
+      showPerformanceOverlay: false,
+      showSemanticsDebugger: false,
+      title: 'Config Manager',
+      themeMode: ThemeMode.system,
       theme: getLightTheme(),
       darkTheme: getDarkTheme(),
-      home: NavigationView(
-        titleBar: AppTitleBar(appTitle: appTitle),
-        pane: NavigationPane(
-          displayMode: PaneDisplayMode.compact,
-          selected: 0,
-          items: [
-            PaneItem(
-              title: Text('Home'),
-              icon: WindowsIcon(WindowsIcons.home),
-              trailing: Padding(padding: .symmetric(horizontal: 8), child: Text('See what\'s new')),
-            ),
-            PaneItemSeparator(thickness: 2),
-          ],
-          footerItems: <PaneItem>[
-            PaneItem(
-              title: Text('Settings'),
-              icon: WindowsIcon(WindowsIcons.settings),
-              trailing: Text(''),
-            ),
-          ],
-        ),
-      ),
+      home: homeRoute(),
     );
   }
 }
