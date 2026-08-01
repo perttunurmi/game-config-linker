@@ -39,7 +39,7 @@
       cwd = "${config.git.root}";
       exec = ''
         while sleep 0.5; do
-          find ./lib ./example -name '*.dart' | entr -pndzc kill -s USR1 $(cat /tmp/flutter.pid)
+          find ./lib -name '*.dart' | entr -pndzc kill -s USR1 $(cat /tmp/flutter.pid)
         done
       '';
       after = [ "devenv:processes:flutter-run@ready" ];
