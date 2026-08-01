@@ -1,4 +1,5 @@
 import 'package:fluent_ui/fluent_ui.dart';
+import 'package:game_config_linker/ui/app/app_viewmodel.dart';
 import 'package:game_config_linker/ui/app/title_bar.dart';
 import 'package:game_config_linker/ui/core/themes/color.dart';
 import 'package:game_config_linker/ui/home_page/home.dart';
@@ -13,51 +14,59 @@ class App extends StatefulWidget {
 }
 
 class _AppState extends State<App> {
-  int _index = 0;
+  late final AppViewmodel _viewModel;
 
   @override
   void initState() {
-    // TODO: implement initState
+    _viewModel = AppViewmodel();
     super.initState();
   }
 
   @override
   void dispose() {
-    // TODO: implement dispose
+    _viewModel.dispose();
     super.dispose();
   }
 
-  NavigationView homeRoute() => NavigationView(
-    titleBar: AppTitleBar(appTitle: 'Config Manager'),
-    pane: NavigationPane(
-      displayMode: PaneDisplayMode.compact,
-      selected: _index,
-      onChanged: (index) => setState(() => _index = index),
-      items: [
-        PaneItem(
-          title: Text('Home'),
-          icon: WindowsIcon(WindowsIcons.home),
-          trailing: Padding(padding: .symmetric(horizontal: 8), child: Text('See what\'s new')),
-          body: HomePage(),
+  ListenableBuilder navPane() {
+    return ListenableBuilder(
+      listenable: _viewModel,
+      builder: (context, _) => NavigationView(
+        titleBar: AppTitleBar(appTitle: 'Config Manager'),
+        pane: NavigationPane(
+          displayMode: PaneDisplayMode.compact,
+          selected: _viewModel.selectedPage,
+          onChanged: (i) => _viewModel.setSelectedPage(i),
+          items: [
+            PaneItem(
+              title: Text('Home'),
+              icon: WindowsIcon(WindowsIcons.home),
+              trailing: Padding(padding: .symmetric(horizontal: 8), child: Text('See what\'s new')),
+              body: HomePage(),
+            ),
+            PaneItemSeparator(thickness: 2),
+            PaneItem(
+              title: Text('Link'),
+              icon: WindowsIcon(WindowsIcons.switch_user),
+              trailing: Padding(
+                padding: .symmetric(horizontal: 8),
+                child: Text('Link your configs'),
+              ),
+              body: LinkPage(),
+            ),
+          ],
+          footerItems: <PaneItem>[
+            PaneItem(
+              title: Text('Settings'),
+              icon: WindowsIcon(WindowsIcons.settings),
+              trailing: Text(''),
+              body: SettingsPage(),
+            ),
+          ],
         ),
-        PaneItemSeparator(thickness: 2),
-        PaneItem(
-          title: Text('Link'),
-          icon: WindowsIcon(WindowsIcons.switch_user),
-          trailing: Padding(padding: .symmetric(horizontal: 8), child: Text('Link your configs')),
-          body: LinkPage(),
-        ),
-      ],
-      footerItems: <PaneItem>[
-        PaneItem(
-          title: Text('Settings'),
-          icon: WindowsIcon(WindowsIcons.settings),
-          trailing: Text(''),
-          body: SettingsPage(),
-        ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +78,10 @@ class _AppState extends State<App> {
       themeMode: ThemeMode.system,
       theme: getLightTheme(),
       darkTheme: getDarkTheme(),
-      home: homeRoute(),
+      home: navPane(),
     );
   }
 }
+
+List<NavigationPaneItem> getPaneItems() => <NavigationPaneItem>[];
+List<NavigationPaneItem> getFooterItems() => <NavigationPaneItem>[];
